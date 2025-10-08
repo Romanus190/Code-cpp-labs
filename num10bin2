@@ -1,0 +1,21 @@
+#include <iostream>
+#include <string>
+
+std::string decimalToBinary(int n) {
+
+    if (n==0) return "0";
+
+    std::string binary = "";
+
+    while (n>0) {
+        binary = std::to_string(n%2) + binary;
+        n/=2;
+    }
+
+    return binary;
+}
+
+int main() {
+    int number = 53000;
+    std::cout << "" << decimalToBinary(number) << std::endl;
+}
