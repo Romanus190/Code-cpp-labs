@@ -1,0 +1,79 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <vector>
+
+int count_paragraphs(const std::string& file_path) {
+    try {
+        // Открываем файл с текстовым режимом
+        std::ifstream file(file_path);
+        if (!file.is_open()) {
+            throw std::runtime_error("Файл не найден");
+        }
+
+        std::string text;
+        std::string line;
+        // Читаем файл построчно и собираем весь текст
+        while (std::getline(file, line)) {
+            text += line + "\n";
+        }
+        file.close();
+
+        // Разделяем текст на абзацы по двум или более переносам строк
+        std::vector<std::string> paragraphs;
+        std::string current_paragraph;
+        bool new_paragraph = true;
+
+        for (char c : text) {
+            if (c == '\n') {
+                if (new_paragraph && !current_paragraph.empty()) {
+                    // Удаляем пробелы в начале и конце абзаца
+                    while (!current_paragraph.empty() && (current_paragraph.front() == ' ' || current_paragraph.front() == '\t')) {
+                        current_paragraph.erase(0, 1);
+                    }
+                    while (!current_paragraph.empty() && (current_paragraph.back() == ' ' || current_paragraph.back() == '\t')) {
+                        current_paragraph.pop_back();
+                    }
+                    if (!current_paragraph.empty()) {
+                        paragraphs.push_back(current_paragraph);
+                    }
+                    current_paragraph.clear();
+                    new_paragraph = true;
+                }
+            } else {
+                current_paragraph += c;
+                new_paragraph = false;
+            }
+        }
+
+        // Добавляем последний абзац, если он не пустой
+        if (!current_paragraph.empty()) {
+            while (!current_paragraph.empty() && (current_paragraph.front() == ' ' || current_paragraph.front() == '\t')) {
+                current_paragraph.erase(0, 1);
+            }
+            while (!current_paragraph.empty() && (current_paragraph.back() == ' ' || current_paragraph.back() == '\t')) {
+                current_paragraph.pop_back();
+            }
+            if (!current_paragraph.empty()) {
+                paragraphs.push_back(current_paragraph);
+            }
+        }
+
+        // Возвращаем количество абзацев
+        return paragraphs.size();
+
+    } catch (const std::exception& e) {
+        std::cerr << "Произошла ошибка: " << e.what() << std::endl;
+        return -1;
+    }
+}
+
+int main() {
+    // Пример использования
+    std::string file_path = "Lebedeva_Beglyanka-i-ee-gercog_RuLit_Me.txt"; // Укажите путь к вашему файлу
+    int paragraph_count = count_paragraphs(file_path);
+    if (paragraph_count >= 0) {
+        std::cout << "Количество абзацев в книге: " << paragraph_count << std::endl;
+    }
+    return 0;
+}
